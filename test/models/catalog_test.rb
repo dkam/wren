@@ -37,6 +37,14 @@ class CatalogTest < ActiveSupport::TestCase
     assert_equal Catalog::NAMES.count { |_, characters| characters.flatten.include?("female") }, Catalog::TAGS["female"]
   end
 
+  test "ships, brooms and the TARDIS are tagged vehicle, and a vehicle is no one's character" do
+    assert_includes Catalog::NAMES["rocinante"], %w[expanse vehicle]
+    assert_includes Catalog::NAMES["tardis"], %w[doctor-who vehicle]
+    assert_includes Catalog::NAMES["firebolt"], %w[harry-potter vehicle]
+    assert_empty Catalog.tagged(%w[culture-ships]) - Catalog.tagged(%w[vehicle])
+    assert_empty Catalog.tagged(%w[vehicle female]) + Catalog.tagged(%w[vehicle male])
+  end
+
   test "names.txt holds each line once, sorted, and only names and tags" do
     lines = Catalog::FILE.readlines(chomp: true).reject(&:blank?)
     assert_equal lines.uniq, lines, "a line appears twice"
